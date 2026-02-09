@@ -1,0 +1,69 @@
+.color-picker {
+  padding: 0.75rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.color-picker-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #f5f5f5;
+  border-radius: 6px;
+}
+
+.color-picker-selected-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.color-picker-selected-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #212121;
+}
+
+.color-picker-selected-hex {
+  font-size: 0.75rem;
+  color: #888;
+  font-family: monospace;
+}
+
+.color-picker-change {
+  margin-left: auto;
+  background: none;
+  border: 1px solid #6c5ce7;
+  color: #6c5ce7;
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.color-picker-change:hover {
+  background: #f0edfc;
+}
+
+.color-picker-clear {
+  background: none;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.color-picker-clear:hover {
+  background: #eee;
+}
+
+.color-picker-no-selection {
+  color: #888;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.color-picker-expanded {
+  padding: 0;
+}
