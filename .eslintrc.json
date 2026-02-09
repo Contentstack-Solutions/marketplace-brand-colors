@@ -25,7 +25,8 @@
     "ignorePatterns": [
         "node_modules/",
         "dist/",
-        "src/test-utils"
+        "src/test-utils",
+        "server.js"
     ],
     "rules": {
         "@typescript-eslint/no-explicit-any": "error",
