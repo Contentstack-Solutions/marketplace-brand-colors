@@ -41,6 +41,7 @@ const localeTexts = {
     },
     save: "Save",
     saved: "Saved",
+    saveHint: "Click \"Save\" in the top bar to apply your configuration.",
     noGroups: "No color groups configured. Click \"Add Group\" to get started.",
     noColors: "No colors in this group. Click \"Add Color\" to add one.",
   },

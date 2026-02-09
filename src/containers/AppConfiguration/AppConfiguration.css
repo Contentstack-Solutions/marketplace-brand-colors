@@ -265,3 +265,9 @@
   color: #27ae60;
   font-size: 0.875rem;
 }
+
+.app-config-save-hint {
+  color: #888;
+  font-size: 0.8125rem;
+  margin: 0;
+}

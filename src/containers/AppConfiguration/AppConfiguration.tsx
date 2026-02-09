@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { useAppLocation } from "../../common/hooks/useAppLocation";
 import { BrandColorsAppConfig, ColorGroup, BrandColor, RGBColor } from "../../common/types/types";
@@ -36,8 +36,8 @@ function isAutoName(name: string): boolean {
 const AppConfiguration: React.FC = () => {
   const { location } = useAppLocation();
   const [config, setConfig] = useState<BrandColorsAppConfig>(DEFAULT_CONFIG);
-  const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
+  const installationRef = useRef<AppConfigLocation["installation"] | null>(null);
 
   // Load existing config on mount
   useEffect(() => {
@@ -45,6 +45,7 @@ const AppConfiguration: React.FC = () => {
       try {
         if (location && "installation" in location) {
           const loc = location as AppConfigLocation;
+          installationRef.current = loc.installation;
           const installationData = await loc.installation.getInstallationData();
           const existingConfig = installationData?.configuration;
           if (existingConfig && existingConfig.colorGroups) {
@@ -58,18 +59,16 @@ const AppConfiguration: React.FC = () => {
     })();
   }, [location]);
 
-  const handleSave = useCallback(async () => {
-    if (location && "installation" in location) {
-      const loc = location as AppConfigLocation;
-      const installationData = await loc.installation.getInstallationData();
-      await loc.installation.setInstallationData({
-        ...installationData,
-        configuration: config,
-      });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
-    }
-  }, [location, config]);
+  // Sync config to the platform whenever it changes so the platform Save button persists it
+  useEffect(() => {
+    const installation = installationRef.current;
+    if (!installation || loading) return;
+    installation.setInstallationData({
+      configuration: config,
+      serverConfiguration: {},
+    });
+    installation.setValidity(true);
+  }, [config, loading]);
 
   // --- Group CRUD ---
   const addGroup = () => {
@@ -79,7 +78,6 @@ const AppConfiguration: React.FC = () => {
       colors: [],
     };
     setConfig((prev) => ({ ...prev, colorGroups: [...prev.colorGroups, newGroup] }));
-    setSaved(false);
   };
 
   const updateGroupName = (groupId: string, name: string) => {
@@ -89,7 +87,6 @@ const AppConfiguration: React.FC = () => {
         g.id === groupId ? { ...g, name, colors: g.colors.map((c) => ({ ...c, group: name })) } : g
       ),
     }));
-    setSaved(false);
   };
 
   const deleteGroup = (groupId: string) => {
@@ -97,7 +94,6 @@ const AppConfiguration: React.FC = () => {
       ...prev,
       colorGroups: prev.colorGroups.filter((g) => g.id !== groupId),
     }));
-    setSaved(false);
   };
 
   // --- Color CRUD ---
@@ -117,7 +113,6 @@ const AppConfiguration: React.FC = () => {
         g.id === groupId ? { ...g, colors: [...g.colors, newColor] } : g
       ),
     }));
-    setSaved(false);
   };
 
   const updateColor = (groupId: string, colorId: string, updates: Partial<BrandColor>) => {
@@ -149,7 +144,6 @@ const AppConfiguration: React.FC = () => {
           : g
       ),
     }));
-    setSaved(false);
   };
 
   // --- Color Picker for admin rows ---
@@ -177,7 +171,6 @@ const AppConfiguration: React.FC = () => {
         g.id === groupId ? { ...g, colors: g.colors.filter((c) => c.id !== colorId) } : g
       ),
     }));
-    setSaved(false);
   };
 
   if (loading) {
@@ -288,7 +281,6 @@ const AppConfiguration: React.FC = () => {
             checked={config.allowCustomInput}
             onChange={(e) => {
               setConfig((prev) => ({ ...prev, allowCustomInput: e.target.checked }));
-              setSaved(false);
             }}
           />
           <div>
@@ -303,7 +295,6 @@ const AppConfiguration: React.FC = () => {
             checked={config.allowAllColorsPicker}
             onChange={(e) => {
               setConfig((prev) => ({ ...prev, allowAllColorsPicker: e.target.checked }));
-              setSaved(false);
             }}
           />
           <div>
@@ -329,7 +320,6 @@ const AppConfiguration: React.FC = () => {
                   checked={config.rteMode === mode}
                   onChange={() => {
                     setConfig((prev) => ({ ...prev, rteMode: mode }));
-                    setSaved(false);
                   }}
                 />
                 <div>
@@ -342,12 +332,9 @@ const AppConfiguration: React.FC = () => {
         </div>
       </div>
 
-      {/* Save Button */}
+      {/* Save hint — actual persistence is handled by the platform's Save button */}
       <div className="app-config-actions">
-        <button type="button" className="app-config-save" onClick={handleSave}>
-          {t.save}
-        </button>
-        {saved && <span className="app-config-saved">{t.saved}</span>}
+        <p className="app-config-save-hint">{t.saveHint}</p>
       </div>
 
       {/* Color Picker Modal */}
