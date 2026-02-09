@@ -34,7 +34,8 @@ export const ColorSwatchGroup: React.FC<ColorSwatchGroupProps> = ({
         style={{
           display: "flex",
           flexWrap: "wrap",
-          gap: "8px",
+          gap: "6px",
+          alignItems: "center",
         }}>
         {colors.map((color) => (
           <ColorSwatch

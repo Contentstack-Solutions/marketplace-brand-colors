@@ -160,23 +160,6 @@
   text-decoration: underline;
 }
 
-.app-config-btn-picker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: white;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  padding: 0.25rem;
-  cursor: pointer;
-  color: #666;
-}
-
-.app-config-btn-picker:hover {
-  border-color: #6c5ce7;
-  color: #6c5ce7;
-}
-
 /* Settings */
 .app-config-checkbox {
   display: flex;
