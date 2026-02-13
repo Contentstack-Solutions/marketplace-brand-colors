@@ -31,6 +31,7 @@ export interface BrandColorsAppConfig {
   allowCustomInput: boolean;
   allowAllColorsPicker: boolean;
   rteMode: "text" | "background" | "both";
+  outputFormat: "hex" | "rgb" | "json";
 }
 
 export interface SelectedColor {

@@ -13,6 +13,7 @@ const DEFAULT_CONFIG: BrandColorsAppConfig = {
   allowCustomInput: false,
   allowAllColorsPicker: false,
   rteMode: "both",
+  outputFormat: "json",
 };
 
 interface InstallationData {
@@ -317,6 +318,34 @@ const AppConfiguration: React.FC = () => {
                 <div>
                   <div className="app-config-radio-option-label">{labels[mode].label}</div>
                   <div className="app-config-radio-option-desc">{labels[mode].desc}</div>
+                </div>
+              </label>
+            );
+          })}
+        </div>
+
+        <div className="app-config-radio-group">
+          <div className="app-config-radio-label">{t.settings.outputFormat}</div>
+          {(["hex", "rgb", "json"] as const).map((fmt) => {
+            const labels = {
+              hex: { label: t.settings.outputFormatHex, desc: t.settings.outputFormatHexDesc },
+              rgb: { label: t.settings.outputFormatRgb, desc: t.settings.outputFormatRgbDesc },
+              json: { label: t.settings.outputFormatJson, desc: t.settings.outputFormatJsonDesc },
+            };
+            return (
+              <label key={fmt} className="app-config-radio">
+                <input
+                  type="radio"
+                  name="outputFormat"
+                  value={fmt}
+                  checked={config.outputFormat === fmt}
+                  onChange={() => {
+                    setConfig((prev) => ({ ...prev, outputFormat: fmt }));
+                  }}
+                />
+                <div>
+                  <div className="app-config-radio-option-label">{labels[fmt].label}</div>
+                  <div className="app-config-radio-option-desc">{labels[fmt].desc}</div>
                 </div>
               </label>
             );

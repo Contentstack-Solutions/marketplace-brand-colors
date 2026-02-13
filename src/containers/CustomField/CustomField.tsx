@@ -1,11 +1,64 @@
 import React, { useState, useEffect } from "react";
 import { useCustomField } from "../../common/hooks/useCustomField";
 import { useAppConfig } from "../../common/hooks/useAppConfig";
-import { BrandColorsAppConfig, SelectedColor } from "../../common/types/types";
+import { BrandColorsAppConfig, SelectedColor, RGBColor } from "../../common/types/types";
 import { ColorSelector } from "../../components/ColorSelector";
 import { ColorSwatch } from "../../components/ColorSwatch";
+import { hexToRgb } from "../../common/utils/colorUtils";
 import localeTexts from "../../common/locales/en-us";
 import "./CustomField.css";
+
+/** Convert a SelectedColor to the configured output format */
+function formatFieldOutput(
+  color: SelectedColor,
+  format: string
+): string | SelectedColor {
+  switch (format) {
+    case "hex":
+      return color.hex;
+    case "rgb":
+      return `rgb(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b})`;
+    case "json":
+    default:
+      return color;
+  }
+}
+
+/** Try to reconstruct a SelectedColor from stored field data of any format */
+function parseFieldData(data: unknown): SelectedColor | null {
+  if (!data) return null;
+
+  // JSON object format
+  if (typeof data === "object" && data !== null && "hex" in data) {
+    const obj = data as SelectedColor;
+    if (obj.hex) return obj;
+  }
+
+  if (typeof data === "string") {
+    // RGB string format: "rgb(r, g, b)"
+    const rgbMatch = data.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/);
+    if (rgbMatch) {
+      const rgb: RGBColor = {
+        r: parseInt(rgbMatch[1], 10),
+        g: parseInt(rgbMatch[2], 10),
+        b: parseInt(rgbMatch[3], 10),
+      };
+      const hex = `#${rgb.r.toString(16).padStart(2, "0")}${rgb.g.toString(16).padStart(2, "0")}${rgb.b.toString(16).padStart(2, "0")}`.toUpperCase();
+      return { name: hex, hex, rgb, group: "" };
+    }
+
+    // Hex string format: "#0066CC"
+    if (/^#[0-9A-Fa-f]{6}$/.test(data)) {
+      const rgb = hexToRgb(data);
+      if (rgb) {
+        const hex = data.toUpperCase();
+        return { name: hex, hex, rgb, group: "" };
+      }
+    }
+  }
+
+  return null;
+}
 
 const CustomField: React.FC = () => {
   const { customField, setFieldData } = useCustomField();
@@ -35,22 +88,23 @@ const CustomField: React.FC = () => {
           allowCustomInput: true,
           allowAllColorsPicker: true,
           rteMode: "text",
+          outputFormat: "json",
         }
       : null;
 
-  // Load existing field data on mount
+  // Load existing field data on mount (handles all stored formats)
   useEffect(() => {
-    if (customField && typeof customField === "object") {
-      const data = customField as SelectedColor;
-      if (data.hex) {
-        setSelectedColor(data);
+    if (customField) {
+      const parsed = parseFieldData(customField);
+      if (parsed) {
+        setSelectedColor(parsed);
       }
     }
   }, [customField]);
 
   const handleSelect = (color: SelectedColor) => {
     setSelectedColor(color);
-    setFieldData(color);
+    setFieldData(formatFieldOutput(color, config?.outputFormat ?? "json"));
     setExpanded(false);
   };
 
