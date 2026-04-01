@@ -5,6 +5,11 @@ import { BrandColorsAppConfig, ColorGroup, BrandColor, RGBColor } from "../../co
 import { hexToRgb, validateHex } from "../../common/utils/colorUtils";
 import { ColorSwatch } from "../../components/ColorSwatch";
 import { ColorPicker } from "../../components/ColorPicker";
+import {
+  COLOR_TEMPLATES,
+  hydrateTemplate,
+  validateTemplateImport,
+} from "../../common/data/colorTemplates";
 import localeTexts from "../../common/locales/en-us";
 import "./AppConfiguration.css";
 
@@ -147,6 +152,62 @@ const AppConfiguration: React.FC = () => {
     }));
   };
 
+  // --- Templates ---
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const applyTemplate = (templateId: string) => {
+    const template = COLOR_TEMPLATES.find((t) => t.id === templateId);
+    if (!template) return;
+    if (!window.confirm(t.templates.confirmApply)) return;
+    setConfig((prev) => ({ ...prev, colorGroups: hydrateTemplate(template) }));
+  };
+
+  const exportPalette = () => {
+    const exportData = {
+      name: "Exported Palette",
+      description: "Exported from Brand Colors Tool",
+      colorGroups: config.colorGroups,
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "brand-colors-palette.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importPalette = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result as string);
+        if (!validateTemplateImport(data)) {
+          alert(t.templates.importError);
+          return;
+        }
+        if (!window.confirm(t.templates.confirmImport)) return;
+        // Hydrate imported groups with fresh UUIDs and computed RGB
+        const groups: ColorGroup[] = data.colorGroups.map((g: ColorGroup) => ({
+          ...g,
+          id: uuidv4(),
+          colors: g.colors.map((c: BrandColor) => {
+            const rgb = hexToRgb(c.hex) || { r: 0, g: 0, b: 0 };
+            return { ...c, id: uuidv4(), rgb, group: g.name };
+          }),
+        }));
+        setConfig((prev) => ({ ...prev, colorGroups: groups }));
+      } catch {
+        alert(t.templates.importError);
+      }
+      // Reset the file input so the same file can be re-imported
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    };
+    reader.readAsText(file);
+  };
+
   // --- Color Picker for admin rows ---
   const [pickerTarget, setPickerTarget] = useState<{ groupId: string; colorId: string } | null>(null);
 
@@ -184,6 +245,66 @@ const AppConfiguration: React.FC = () => {
     <div className="app-config">
       <h2>{t.title}</h2>
       <p className="app-config-description">{t.description}</p>
+
+      {/* Templates Section */}
+      <div className="app-config-section">
+        <div className="app-config-section-header">
+          <h3>{t.templates.title}</h3>
+          <div className="app-config-template-actions">
+            <button
+              type="button"
+              className="app-config-btn app-config-btn-secondary"
+              onClick={exportPalette}
+              disabled={config.colorGroups.length === 0}
+            >
+              {t.templates.exportBtn}
+            </button>
+            <button
+              type="button"
+              className="app-config-btn app-config-btn-secondary"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {t.templates.importBtn}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json"
+              onChange={importPalette}
+              style={{ display: "none" }}
+            />
+          </div>
+        </div>
+        <p className="app-config-template-desc">{t.templates.description}</p>
+        <div className="app-config-template-grid">
+          {COLOR_TEMPLATES.map((template) => {
+            // Collect first few colors from the template for preview swatches
+            const previewColors = template.colorGroups
+              .flatMap((g) => g.colors)
+              .slice(0, 8);
+            return (
+              <div key={template.id} className="app-config-template-card">
+                <div className="app-config-template-card-header">
+                  <div className="app-config-template-card-name">{template.name}</div>
+                  <button
+                    type="button"
+                    className="app-config-btn app-config-btn-primary app-config-btn-sm"
+                    onClick={() => applyTemplate(template.id)}
+                  >
+                    {t.templates.apply}
+                  </button>
+                </div>
+                <div className="app-config-template-card-desc">{template.description}</div>
+                <div className="app-config-template-swatches">
+                  {previewColors.map((color, i) => (
+                    <ColorSwatch key={i} hex={color.hex} size={20} showLabel={false} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Color Groups Section */}
       <div className="app-config-section">

@@ -52,6 +52,66 @@
   margin: 0.25rem 0 0.5rem;
 }
 
+/* Templates */
+.app-config-template-actions {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.app-config-template-desc {
+  color: #888;
+  font-size: 0.8125rem;
+  margin: 0 0 0.75rem;
+}
+
+.app-config-template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.625rem;
+}
+
+.app-config-template-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0.625rem 0.75rem;
+  background: #fafafa;
+}
+
+.app-config-template-card:hover {
+  border-color: #6c5ce7;
+  background: #faf9ff;
+}
+
+.app-config-template-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.app-config-template-card-name {
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.app-config-template-card-desc {
+  font-size: 0.6875rem;
+  color: #888;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.app-config-template-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.app-config-btn-sm {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.6875rem;
+}
+
 /* Group */
 .app-config-group {
   border: 1px solid #e0e0e0;

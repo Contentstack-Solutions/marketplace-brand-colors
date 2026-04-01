@@ -3,6 +3,7 @@ node_modules
 playwright-report
 .env
 dist/
+.DS_Store
 
 storageState.json
 test-results
